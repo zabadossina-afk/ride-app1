@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int       @id @default(autoincrement())
+  name        String
+  phone       String    @unique
+  password    String
+  gender      String?
+  age         Int?
+  occupation  String?
+  rating      Float     @default(5.0)
+  isDriver    Boolean   @default(false)
+  cars        Car[]
+  trips       Trip[]    @relation("DriverTrips")
+  bookings    Booking[]
+  createdAt   DateTime  @default(now())
+}
+
+model Car {
+  id            Int    @id @default(autoincrement())
+  userId        Int
+  vin           String @unique
+  type          String
+  color         String
+  licensePlate  String
+  seats         Int
+  user          User   @relation(fields: [userId], references: [id])
+}
+
+model Trip {
+  id              Int       @id @default(autoincrement())
+  driverId        Int
+  startAddress    String
+  startLat        Float
+  startLon        Float
+  endAddress      String
+  endLat          Float
+  endLon          Float
+  departureTime   DateTime
+  seatsTotal      Int
+  seatsAvailable  Int
+  price           Float
+  isPermanent     Boolean   @default(false)
+  status          String    @default("active") // active, completed, cancelled
+  driver          User      @relation("DriverTrips", fields: [driverId], references: [id])
+  bookings        Booking[]
+  createdAt       DateTime  @default(now())
+}
+
+model Booking {
+  id         Int      @id @default(autoincrement())
+  tripId     Int
+  userId     Int
+  status     String   @default("confirmed")
+  trip       Trip     @relation(fields: [tripId], references: [id])
+  user       User     @relation(fields: [userId], references: [id])
+  createdAt  DateTime @default(now())
+}
